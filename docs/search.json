@@ -1,0 +1,100 @@
+[
+  {
+    "objectID": "references.html",
+    "href": "references.html",
+    "title": "References",
+    "section": "",
+    "text": "References\n\nCenters for Disease Control and Prevention (CDC). Underlying Cause of Death, 1999–2020. Retrieved from https://wonder.cdc.gov/\nWickham, H. (2016). ggplot2: Elegant Graphics for Data Analysis. Springer-Verlag.\nWickham, H., François, R., Henry, L., & Müller, K. (2023). dplyr: A Grammar of Data Manipulation. R package version 1.1.3.\nSievert, C. (2020). Interactive Web-Based Data Visualization with R, plotly, and shiny. Chapman and Hall/CRC."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Final Project",
+    "section": "",
+    "text": "Cardiovascular disease remains the leading cause of death in the United States, presenting a significant public health challenge. Understanding the temporal and spatial trends of heart disease mortality is crucial for identifying high-risk populations and evaluating the effectiveness of public health interventions. This project analyzes the Age-Adjusted Mortality Rates for heart disease across the United States. The dataset spans from 1999 to 2020, providing a comprehensive view of how mortality has evolved over two decades.\n\n\n1.How have national and state-level heart disease mortality rates changed from 1999 to 2020?\n2.Which states consistency have the highest and lowest age-adjusted death rates?\n3.How has the geographic pattern of heart disease mortality changed over time?\n\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.1.4     ✔ readr     2.1.5\n✔ forcats   1.0.1     ✔ stringr   1.5.2\n✔ ggplot2   4.0.0     ✔ tibble    3.3.0\n✔ lubridate 1.9.4     ✔ tidyr     1.3.1\n✔ purrr     1.1.0     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(readr)\nlibrary(janitor)\n\n\nAttaching package: 'janitor'\n\nThe following objects are masked from 'package:stats':\n\n    chisq.test, fisher.test\n\nlibrary(plotly)  \n\n\nAttaching package: 'plotly'\n\nThe following object is masked from 'package:ggplot2':\n\n    last_plot\n\nThe following object is masked from 'package:stats':\n\n    filter\n\nThe following object is masked from 'package:graphics':\n\n    layout\n\ntheme_set(theme_minimal())\nknitr::opts_chunk$set(message = FALSE, warning = FALSE)\n\n\nheart_raw &lt;- read_csv(\n  \"heart_disease_raw.csv\",\n  show_col_types = FALSE\n)\n\n\nheart &lt;- heart_raw |&gt;\n  clean_names() |&gt;\n  filter(\n    !state %in% c(\"Notes\", \"Total\", \"United States\"),\n    !is.na(year)\n  ) |&gt;\n  mutate(\n    year = as.integer(year),\n    deaths = as.numeric(deaths),\n    population = as.numeric(population),\n    crude_rate = as.numeric(crude_rate),\n    age_adjusted_rate = as.numeric(age_adjusted_rate),\n    abb = if_else(\n      state == \"District of Columbia\",\n      \"DC\",\n      state.abb[match(state, state.name)]\n    )\n  )\n\n\nstates_keep &lt;- c(state.name, \"District of Columbia\")\nheart &lt;- heart |&gt; filter(state %in% states_keep)\n\n\nus_overall &lt;- heart |&gt;\n  group_by(year) |&gt;\n  summarise(\n    deaths = sum(deaths),\n    population = sum(population),\n    crude_rate = deaths / population * 100000,\n    .groups = \"drop\"\n  )\n\n\nregion_lookup &lt;- tibble(\n  state = state.name,\n  region = state.region\n) |&gt;\n  add_row(state = \"District of Columbia\", region = \"South\")  \n\n\nheart_region &lt;- heart |&gt;\n  left_join(region_lookup, by = \"state\") |&gt;\n  group_by(year, region) |&gt;\n  summarise(\n    rate = mean(age_adjusted_rate, na.rm = TRUE),\n    .groups = \"drop\"\n  )\n\n\nlatest_year &lt;- max(heart$year)\nheart_latest &lt;- heart |&gt; \n  filter(year == latest_year)"
+  },
+  {
+    "objectID": "index.html#research-questions",
+    "href": "index.html#research-questions",
+    "title": "Final Project",
+    "section": "",
+    "text": "1.How have national and state-level heart disease mortality rates changed from 1999 to 2020?\n2.Which states consistency have the highest and lowest age-adjusted death rates?\n3.How has the geographic pattern of heart disease mortality changed over time?\n\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.1.4     ✔ readr     2.1.5\n✔ forcats   1.0.1     ✔ stringr   1.5.2\n✔ ggplot2   4.0.0     ✔ tibble    3.3.0\n✔ lubridate 1.9.4     ✔ tidyr     1.3.1\n✔ purrr     1.1.0     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(readr)\nlibrary(janitor)\n\n\nAttaching package: 'janitor'\n\nThe following objects are masked from 'package:stats':\n\n    chisq.test, fisher.test\n\nlibrary(plotly)  \n\n\nAttaching package: 'plotly'\n\nThe following object is masked from 'package:ggplot2':\n\n    last_plot\n\nThe following object is masked from 'package:stats':\n\n    filter\n\nThe following object is masked from 'package:graphics':\n\n    layout\n\ntheme_set(theme_minimal())\nknitr::opts_chunk$set(message = FALSE, warning = FALSE)\n\n\nheart_raw &lt;- read_csv(\n  \"heart_disease_raw.csv\",\n  show_col_types = FALSE\n)\n\n\nheart &lt;- heart_raw |&gt;\n  clean_names() |&gt;\n  filter(\n    !state %in% c(\"Notes\", \"Total\", \"United States\"),\n    !is.na(year)\n  ) |&gt;\n  mutate(\n    year = as.integer(year),\n    deaths = as.numeric(deaths),\n    population = as.numeric(population),\n    crude_rate = as.numeric(crude_rate),\n    age_adjusted_rate = as.numeric(age_adjusted_rate),\n    abb = if_else(\n      state == \"District of Columbia\",\n      \"DC\",\n      state.abb[match(state, state.name)]\n    )\n  )\n\n\nstates_keep &lt;- c(state.name, \"District of Columbia\")\nheart &lt;- heart |&gt; filter(state %in% states_keep)\n\n\nus_overall &lt;- heart |&gt;\n  group_by(year) |&gt;\n  summarise(\n    deaths = sum(deaths),\n    population = sum(population),\n    crude_rate = deaths / population * 100000,\n    .groups = \"drop\"\n  )\n\n\nregion_lookup &lt;- tibble(\n  state = state.name,\n  region = state.region\n) |&gt;\n  add_row(state = \"District of Columbia\", region = \"South\")  \n\n\nheart_region &lt;- heart |&gt;\n  left_join(region_lookup, by = \"state\") |&gt;\n  group_by(year, region) |&gt;\n  summarise(\n    rate = mean(age_adjusted_rate, na.rm = TRUE),\n    .groups = \"drop\"\n  )\n\n\nlatest_year &lt;- max(heart$year)\nheart_latest &lt;- heart |&gt; \n  filter(year == latest_year)"
+  },
+  {
+    "objectID": "index.html#data-source",
+    "href": "index.html#data-source",
+    "title": "Final Project",
+    "section": "Data source",
+    "text": "Data source\nThe data was sourced from the CDC Wonder online database.The dataset includes information on mortality rates stratified by state and year. Key variables in the analysis include: State, Year, Deaths, Population, Age Adjusted Rate.The dataset was exported as a CSV file and read into R for processing."
+  },
+  {
+    "objectID": "index.html#data-cleaning",
+    "href": "index.html#data-cleaning",
+    "title": "Final Project",
+    "section": "Data cleaning",
+    "text": "Data cleaning\nAfter importing the CSV file into RStudio, the dataset was cleaned using a small number of straightforward steps. Column names were standardized with clean_names() to ensure consistent formatting, and non-data rows generated by the WONDER interface (such as header notes, “Total” summaries, and the aggregated “United States” record) were removed. Numeric variables were converted to the appropriate type, and the dataset was restricted to the 50 states and the District of Columbia to allow comparable state-level analysis. A state-abbreviation field was added to support mapping, and the analysis period was limited to 1999–2020. These steps produced a tidy state-by-year dataset ready for descriptive visualization.\nOnly four datasets were retained for analysis:\nheart: the cleaned state-year dataset\nus_overall: national crude mortality rate by year\nheart_latest: state values in the final year(2020)\nheart_region: regional averages of age-adjusted mortality rates by year"
+  },
+  {
+    "objectID": "index.html#tools",
+    "href": "index.html#tools",
+    "title": "Final Project",
+    "section": "Tools",
+    "text": "Tools\nData exploration and visualization were conducted in R using:\ntidyverse for data cleaning and summarization\nggplot2 for exploratory figures\nplotly for interactive time-series\nmaps for building U.S. state-level geographic maps"
+  },
+  {
+    "objectID": "index.html#national-heart-disease-mortality-trend",
+    "href": "index.html#national-heart-disease-mortality-trend",
+    "title": "Final Project",
+    "section": "National Heart Disease Mortality Trend",
+    "text": "National Heart Disease Mortality Trend\n\np &lt;- us_overall |&gt;\n  ggplot(aes(x = year, y = crude_rate)) +\n  geom_line() +\n  geom_point() +\n  labs(\n    title = \"National Crude Heart Disease Mortality Rate, 1999–2020\",\n    x = \"Year\",\n    y = \"Crude Death Rate per 100,000\"\n  )\n\nggplotly(p)\n\n\n\n\n\nWe first examine how the mortality rate has changed over time.The national crude heart disease mortality rate showed a substantial decline between 1999 and the late 2000s. Rates fell steadily from about 260 deaths per 100,000 in 1999 to below 210 deaths per 100,000 by 2008, reflecting a broad and consistent nationwide decrease. From 2010 through 2015, the trend leveled off, with only small yearly changes. After this period of stability, rates began to rise modestly again, and by 2020 the national crude rate had increased to its highest level in nearly a decade."
+  },
+  {
+    "objectID": "index.html#state-level-trends",
+    "href": "index.html#state-level-trends",
+    "title": "Final Project",
+    "section": "State-level trends",
+    "text": "State-level trends\n\np &lt;- heart |&gt;\nggplot(aes(\nx = year,\ny = age_adjusted_rate,\ngroup = state,\ncolor = state\n)) +\ngeom_line(alpha = 0.6) +\nlabs(\ntitle = \"Age-Adjusted Heart Disease Mortality by State, 1999–2020\",\nx = \"Year\",\ny = \"Rate per 100,000\"\n)\n\nggplotly(p)\n\n\n\n\n\nState-level age-adjusted mortality rates show a broad and consistent decline across all 50 states from 1999 through approximately 2010, followed by a period of relative stabilization. Although the overall pattern is downward, the magnitude of decline varies by state. Several states begin the period with rates well above 300 deaths per 100,000, while others start closer to 200, and these relative differences persist across time. After 2010, many states level off, and a few show slight increases toward the end of the period. The figure demonstrates substantial variation across states but a shared long-term downward trend in mortality."
+  },
+  {
+    "objectID": "index.html#state-rankings",
+    "href": "index.html#state-rankings",
+    "title": "Final Project",
+    "section": "State Rankings",
+    "text": "State Rankings\n\nplot_ly(\n  data = heart_latest,\n  x = ~age_adjusted_rate,\n  y = ~reorder(state, age_adjusted_rate),\n  type = \"bar\",\n  orientation = \"h\"\n)\n\n\n\n\n\nThe ranking of age-adjusted heart disease mortality rates in the most recent year shows clear differences across states. Alabama has the highest mortality rate in the country, followed closely by Tennessee, Nevada, Missouri, and Indiana. At the lower end of the distribution, Minnesota, Colorado, Connecticut, Nebraska, and Maine have the lowest age-adjusted mortality rates. These states consistently show comparatively favorable profiles throughout the 1999–2020 period."
+  },
+  {
+    "objectID": "index.html#regional-trends-over-time",
+    "href": "index.html#regional-trends-over-time",
+    "title": "Final Project",
+    "section": "Regional Trends Over Time",
+    "text": "Regional Trends Over Time\n\np_region &lt;- heart_region |&gt;\n  ggplot(aes(x = year, y = rate, color = region)) +\n  geom_line(size = 1.1) +\n  labs(\n    title = \"Regional Trends in Heart Disease Mortality, 1999–2020\",\n    x = \"Year\",\n    y = \"Age-Adjusted Rate per 100,000\"\n  )\n\nggplotly(p_region)\n\n\n\n\n\nWe can see that the South consistently reports the highest age-adjusted mortality rates throughout the entire time span, beginning well above 270 deaths per 100,000 in 1999 and remaining higher than all other regions even as rates decline. However, the West shows the lowest levels overall and experiences the steepest early decline. The graph demonstrates that geographic disparities have persisted over time rather than converging, even as heart disease mortality has declined nationwide."
+  },
+  {
+    "objectID": "index.html#geographic-pattern-in-the-most-recent-year",
+    "href": "index.html#geographic-pattern-in-the-most-recent-year",
+    "title": "Final Project",
+    "section": "Geographic Pattern in the Most Recent Year",
+    "text": "Geographic Pattern in the Most Recent Year\n\nlibrary(maps)\nstates_map &lt;- map_data(\"state\")\n\nheart_map &lt;- heart_latest |&gt;\n  mutate(state_lower = tolower(state))\n\nmap_df &lt;- states_map |&gt;\n  left_join(heart_map, by = c(\"region\" = \"state_lower\"))\n\nggplot(map_df, aes(x = long, y = lat, group = group, fill = age_adjusted_rate)) +\n  geom_polygon(color = \"white\", size = 0.2) +\n  coord_fixed(1.3) +\n  scale_fill_gradient(\n    name = \"Rate per 100,000\",\n    low = \"green\", high = \"blue\"\n  ) +\n  labs(\n    title = paste(\"State-Level Heart Disease Mortality in\", latest_year),\n    x = NULL, y = NULL\n  ) +\n  theme_void() +\n  theme(\n    plot.title = element_text(hjust = 0.5)\n  )\n\n\n\n\n\n\n\n\nIn 2020, state-level age-adjusted heart disease mortality shows a strong and highly recognizable geographic pattern. States in the South areas exhibit the highest mortality rates, with several exceeding 220 deaths per 100,000. The lowest rates are concentrated in the West and Northeast."
+  },
+  {
+    "objectID": "index.html#have-geographic-disparities-narrowed-or-widened-over-time",
+    "href": "index.html#have-geographic-disparities-narrowed-or-widened-over-time",
+    "title": "Final Project",
+    "section": "Have Geographic Disparities Narrowed or Widened Over Time?",
+    "text": "Have Geographic Disparities Narrowed or Widened Over Time?\nSince the earlier analyses revealed persistent differences across regions and the 2020 map showed that these disparities remain pronounced, it is reasonable to ask whether the geographic gap in heart disease mortality has narrowed or widened over time. Exploring this trend can help clarify whether national declines have been shared equally across regions or whether long-standing differences have remained stable.\n\ndisparity &lt;- heart_region |&gt;\n  group_by(year) |&gt;\n  summarize(\n    max_rate = max(rate),\n    min_rate = min(rate),\n    gap = max_rate - min_rate\n  )\n\np_gap &lt;- ggplot(disparity, aes(x = year, y = gap)) +\n  geom_line(size = 1, color = \"yellow\") +\n  labs(\n    title = \"Regional Mortality Gap Over Time\",\n    x = \"Year\",\n    y = \"Difference in Age-Adjusted Rates\"\n  ) +\n  theme_minimal()\n\nggplotly(p_gap)\n\n\n\n\n\nThe regional mortality gap declined notably between 1999 and the early 2010s, decreasing from roughly 70 to about 50 deaths per 100,000. This reflects faster improvements in the highest-burden regions during the first decade. After 2011, however, the gap levels off and remains relatively stable—hovering around 40–45 deaths per 100,000 through 2020."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "This project uses data from the CDC WONDER “Underlying Cause of Death, 1999–2020” database. The dataset includes annual state-level counts of heart disease deaths, populations, and both crude and age-adjusted mortality rates. Data were downloaded as an csv file and imported into R for cleaning and analysis.\n\n\nSeveral steps were taken to prepare the data:\n\nRemoved non-data rows, including the “Total” summary row that appears in the CDC export.\nStandardized column names for clarity and consistency.\nConverted numeric fields (deaths, population, crude rate, and age-adjusted rate) from text to numeric format.\nFiltered out missing or invalid rows, keeping only state-year observations from 1999–2020.\nAdded state abbreviations to support map visualization.\nCreated derived datasets used throughout the analysis:\n\nheart: cleaned state-year dataset containing all 50 states from 1999–2020\nus_overall: yearly national crude mortality averages\nheart_latest: state-level mortality values for the final year of data (2020)\nheart_region: regional averages using Census region groupings\n\n\nThese datasets allowed for consistent comparison across states, regions and time periods."
+  },
+  {
+    "objectID": "about.html#data-cleaning-and-preparation",
+    "href": "about.html#data-cleaning-and-preparation",
+    "title": "About",
+    "section": "",
+    "text": "Several steps were taken to prepare the data:\n\nRemoved non-data rows, including the “Total” summary row that appears in the CDC export.\nStandardized column names for clarity and consistency.\nConverted numeric fields (deaths, population, crude rate, and age-adjusted rate) from text to numeric format.\nFiltered out missing or invalid rows, keeping only state-year observations from 1999–2020.\nAdded state abbreviations to support map visualization.\nCreated derived datasets used throughout the analysis:\n\nheart: cleaned state-year dataset containing all 50 states from 1999–2020\nus_overall: yearly national crude mortality averages\nheart_latest: state-level mortality values for the final year of data (2020)\nheart_region: regional averages using Census region groupings\n\n\nThese datasets allowed for consistent comparison across states, regions and time periods."
+  }
+]

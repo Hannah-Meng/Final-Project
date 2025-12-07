@@ -1,0 +1,19 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Final Project"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Report
+      - href: about.qmd
+        text: About the Data
+      - href: references.qmd
+        text: References
+
+format:
+  html:
+    toc: true
+    code-fold: false

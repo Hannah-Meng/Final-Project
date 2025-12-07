@@ -1,0 +1,42 @@
+---
+title: "About"
+---
+
+# **About the Data**
+
+This project uses data from the CDC WONDER “Underlying Cause of Death, 1999–2020” database. The dataset includes annual state-level counts of heart disease deaths, populations, and both crude and age-adjusted mortality rates. Data were downloaded as an csv file and imported into R for cleaning and analysis.
+
+## **Data Cleaning and Preparation**
+
+**Several steps were taken to prepare the data**:
+
+1.  Removed non-data rows, including the “Total” summary row that appears in the CDC export.
+
+2.  Standardized column names for clarity and consistency.
+
+3.  Converted numeric fields (deaths, population, crude rate, and age-adjusted rate) from text to numeric format.
+
+4.  Filtered out missing or invalid rows, keeping only state-year observations from 1999–2020.
+
+5.  Added state abbreviations to support map visualization.
+
+6.  Created derived datasets used throughout the analysis:
+
+    -   heart: cleaned state-year dataset containing all 50 states from 1999–2020
+    -   us_overall: yearly national crude mortality averages
+    -   heart_latest: state-level mortality values for the final year of data (2020)
+    -   heart_region: regional averages using Census region groupings
+
+These datasets allowed for consistent comparison across states, regions and time periods.
+
+# **Tools and Packages**
+
+**tidyverse** for data cleaning and summarization
+
+**ggplot2** for exploratory figures
+
+**plotly** for interactive time-series
+
+**maps** for building U.S. state-level geographic maps
+
+These tools supported exploratory analysis and the creation of publication-ready graphics for the website.
